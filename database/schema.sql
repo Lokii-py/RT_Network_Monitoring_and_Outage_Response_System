@@ -1,0 +1,184 @@
+DROP TABLE IF EXISTS SUPPORTS;
+DROP TABLE IF EXISTS DEPENDS_ON;
+DROP TABLE IF EXISTS DEVICE_OBSERVATION;
+DROP TABLE IF EXISTS AFFECTS;
+DROP TABLE IF EXISTS ASSIGNED_TO;
+DROP TABLE IF EXISTS TECHNICIAN_SKILLS;
+DROP TABLE IF EXISTS WORK_ORDER;
+DROP TABLE IF EXISTS ROUTER;
+DROP TABLE IF EXISTS SWITCH;
+DROP TABLE IF EXISTS ACCESS_POINT;
+DROP TABLE IF EXISTS NETWORK_DEVICE;
+DROP TABLE IF EXISTS NETWORK_SITE;
+DROP TABLE IF EXISTS SERVICE;
+DROP TABLE IF EXISTS INCIDENT;
+DROP TABLE IF EXISTS TECHNICIAN;
+
+CREATE TABLE NETWORK_SITE (
+    site_ID INT PRIMARY KEY,
+    building_name VARCHAR(100),
+    floor VARCHAR(20),
+    room VARCHAR(20)
+);
+
+CREATE TABLE SERVICE (
+    service_ID INT PRIMARY KEY,
+    service_name VARCHAR(100),
+    criticality_level INT
+);
+
+CREATE TABLE INCIDENT (
+    incident_ID INT PRIMARY KEY,
+    start_time TIMESTAMP,
+    end_time TIMESTAMP,
+    severity INT,
+    status VARCHAR(20),
+    description VARCHAR(255)
+);
+
+CREATE TABLE TECHNICIAN (
+    technician_ID INT PRIMARY KEY,
+    first_name VARCHAR(50),
+    middle_name VARCHAR(50),
+    last_name VARCHAR(50),
+    email VARCHAR(100)
+);
+
+CREATE TABLE NETWORK_DEVICE (
+    device_ID INT PRIMARY KEY,
+    site_ID INT NOT NULL,
+    management_IP VARCHAR(45),
+    hostname VARCHAR(100),
+    model VARCHAR(100),
+    manufacturer VARCHAR(100),
+
+    FOREIGN KEY (site_ID) REFERENCES NETWORK_SITE(site_ID)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE ROUTER (
+    device_ID INT PRIMARY KEY,
+    routing_protocol VARCHAR(50),
+
+    FOREIGN KEY (device_ID) REFERENCES NETWORK_DEVICE(device_ID)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE SWITCH (
+    device_ID INT PRIMARY KEY,
+    port_count INT NOT NULL,
+
+    FOREIGN KEY (device_ID) REFERENCES NETWORK_DEVICE(device_ID)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE ACCESS_POINT (
+    device_ID INT PRIMARY KEY,
+    SSID VARCHAR(100) NOT NULL,
+
+    FOREIGN KEY (device_ID) REFERENCES NETWORK_DEVICE(device_ID)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE WORK_ORDER (
+    work_order_ID INT PRIMARY KEY,
+    incident_ID INT NOT NULL,
+    created_at TIMESTAMP,
+    priority INT,
+    status VARCHAR(20),
+    description VARCHAR(255),
+    completed_AT TIMESTAMP,
+
+    FOREIGN KEY (incident_ID) REFERENCES INCIDENT(incident_ID)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE TECHNICIAN_SKILLS (
+    technician_ID INT NOT NULL,
+    skill VARCHAR(100) NOT NULL,
+
+    PRIMARY KEY(technician_ID, skill),
+
+    FOREIGN KEY (technician_ID) REFERENCES TECHNICIAN(technician_ID)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE SUPPORTS (
+    service_ID INT NOT NULL,
+    device_ID INT NOT NULL,
+
+    PRIMARY KEY(service_ID, device_ID),
+
+    FOREIGN KEY(service_ID) REFERENCES SERVICE(service_ID)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+
+    FOREIGN KEY(device_ID) REFERENCES NETWORK_DEVICE(device_ID)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE DEVICE_OBSERVATION (
+    device_ID INT NOT NULL,
+    observed_at TIMESTAMP NOT NULL,
+    status VARCHAR(20),
+    latency_ms INT,
+    packet_loss_pct DECIMAL,
+
+    PRIMARY KEY(device_ID, observed_at),
+
+    FOREIGN KEY (device_ID) REFERENCES NETWORK_DEVICE(device_ID)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE AFFECTS (
+    device_ID INT NOT NULL,
+    incident_ID INT NOT NULL,
+
+    PRIMARY KEY(device_ID, incident_ID),
+
+    FOREIGN KEY (device_ID) REFERENCES NETWORK_DEVICE(device_ID)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+
+    FOREIGN KEY (incident_ID) REFERENCES INCIDENT(incident_ID)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE ASSIGNED_TO (
+    work_order_ID INT NOT NULL,
+    technician_ID INT NOT NULL,
+
+    PRIMARY KEY(work_order_ID, technician_ID),
+
+    FOREIGN KEY (work_order_ID) REFERENCES WORK_ORDER(work_order_ID)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+
+    FOREIGN KEY (technician_ID) REFERENCES TECHNICIAN(technician_ID)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE DEPENDS_ON (
+    dependent_device_ID INT NOT NULL,
+    upstream_device_ID INT NOT NULL,
+
+    PRIMARY KEY(dependent_device_ID, upstream_device_ID),
+
+    FOREIGN KEY (dependent_device_ID) REFERENCES NETWORK_DEVICE(device_ID)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE,
+
+    FOREIGN KEY (upstream_device_ID) REFERENCES NETWORK_DEVICE(device_ID)
+        ON DELETE RESTRICT
+        ON UPDATE CASCADE
+);
