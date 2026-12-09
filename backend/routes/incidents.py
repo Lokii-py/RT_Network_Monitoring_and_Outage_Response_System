@@ -132,3 +132,56 @@ def update_incident(incident_id: int, incident: IncidentUpdate):
                 )
 
     return {"message": "Incident updated successfully"}
+
+
+@router.get("/impact/{device_id}")
+def analyze_outage_impact(device_id: int):
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+
+            cur.execute(
+                "SELECT 1 FROM network_device WHERE device_id = %s",
+                (device_id,)
+            )
+
+            if cur.fetchone() is None:
+                raise HTTPException(
+                    status_code=404,
+                    detail="Device not found"
+                )
+
+            cur.execute("""
+                WITH RECURSIVE affected AS (
+                    SELECT dependent_device_id
+                    FROM depends_on
+                    WHERE upstream_device_id = %s
+
+                    UNION
+
+                    SELECT d.dependent_device_id
+                    FROM depends_on d
+                    JOIN affected a
+                      ON d.upstream_device_id = a.dependent_device_id
+                )
+                SELECT dependent_device_id
+                FROM affected
+                ORDER BY dependent_device_id
+            """, (device_id,))
+
+            affected_devices = [row[0] for row in cur.fetchall()]
+
+            cur.execute("""
+                SELECT DISTINCT s.service_name
+                FROM supports sp
+                JOIN service s ON sp.service_id = s.service_id
+                WHERE sp.device_id = ANY(%s)
+                ORDER BY s.service_name
+            """, (affected_devices + [device_id],))
+
+            affected_services = [row[0] for row in cur.fetchall()]
+
+    return {
+        "failed_device_id": device_id,
+        "affected_devices": affected_devices,
+        "affected_services": affected_services
+    }
