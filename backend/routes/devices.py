@@ -131,7 +131,6 @@ def create_device(device: DeviceCreate):
         )
 
 
-
 @router.put("/{device_id}")
 def update_device(device_id: int, device: DeviceUpdate):
     try:
@@ -160,12 +159,38 @@ def update_device(device_id: int, device: DeviceUpdate):
                 )
 
                 if cur.rowcount == 0:
-                    raise HTTPException(
-                        status_code=404,
-                        detail="Device not found"
-                    )
+                    raise HTTPException(404, "Device not found")
 
-                # Update router information, if applicable
+                # Check the device subtype
+                cur.execute(
+                    "SELECT 1 FROM router WHERE device_id = %s",
+                    (device_id,)
+                )
+                is_router = cur.fetchone() is not None
+
+                cur.execute(
+                    "SELECT 1 FROM switch WHERE device_id = %s",
+                    (device_id,)
+                )
+                is_switch = cur.fetchone() is not None
+
+                cur.execute(
+                    "SELECT 1 FROM access_point WHERE device_id = %s",
+                    (device_id,)
+                )
+                is_access_point = cur.fetchone() is not None
+
+                # Validate subtype information
+                if device.routing_protocol is not None and not is_router:
+                    raise HTTPException(400, "Device is not a router")
+
+                if device.port_count is not None and not is_switch:
+                    raise HTTPException(400, "Device is not a switch")
+
+                if device.ssid is not None and not is_access_point:
+                    raise HTTPException(400, "Device is not an access point")
+
+                # Update subtype information
                 if device.routing_protocol is not None:
                     cur.execute(
                         """
@@ -176,7 +201,6 @@ def update_device(device_id: int, device: DeviceUpdate):
                         (device.routing_protocol, device_id)
                     )
 
-                # Update switch information, if applicable
                 if device.port_count is not None:
                     cur.execute(
                         """
@@ -187,7 +211,6 @@ def update_device(device_id: int, device: DeviceUpdate):
                         (device.port_count, device_id)
                     )
 
-                # Update access point information, if applicable
                 if device.ssid is not None:
                     cur.execute(
                         """
@@ -201,11 +224,7 @@ def update_device(device_id: int, device: DeviceUpdate):
         return {"message": "Device updated successfully"}
 
     except psycopg.errors.ForeignKeyViolation:
-        raise HTTPException(
-            status_code=400,
-            detail="The selected site does not exist"
-        )
-
+        raise HTTPException(400, "The selected site does not exist")
 
 
 @router.delete("/{device_id}")
