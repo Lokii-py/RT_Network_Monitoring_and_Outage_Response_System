@@ -24,8 +24,7 @@ def get_devices():
     with db_connection() as conn:
         with conn.cursor() as cur:
             cur.execute("""
-                SELECT d.device_id, d.hostname,
-                       s.building_name, s.room
+                SELECT d.device_id, d.hostname, s.building_name, s.room
                 FROM network_device d
                 JOIN network_site s ON d.site_id = s.site_id
                 ORDER BY d.device_id

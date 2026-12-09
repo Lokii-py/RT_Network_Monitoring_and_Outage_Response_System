@@ -1,7 +1,5 @@
 
 -- SINGULARITY: SAMPLE DATABASE DATA
--- Insert parent records before dependent records.
-
 
 -- 1. NETWORK_SITE
 
