@@ -50,3 +50,24 @@ def create_dependency(dependency: DependencyCreate):
             status_code=409,
             detail="Dependency already exists"
         )
+
+
+@router.get("")
+def get_dependencies():
+    with db_connection() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""
+                SELECT dependent_device_id, upstream_device_id
+                FROM depends_on
+                ORDER BY dependent_device_id
+            """)
+
+            rows = cur.fetchall()
+
+    return [
+        {
+            "dependent_device_id": row[0],
+            "upstream_device_id": row[1]
+        }
+        for row in rows
+    ]
