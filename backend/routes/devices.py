@@ -84,6 +84,7 @@ def create_device(device: DeviceCreate):
             detail="The selected site does not exist"
         )
 
+
 @router.put("/{device_id}")
 def update_device(device_id: int, device: DeviceUpdate):
     try:
@@ -119,4 +120,32 @@ def update_device(device_id: int, device: DeviceUpdate):
         raise HTTPException(
             status_code=400,
             detail="The selected site does not exist"
+        )
+
+
+@router.delete("/{device_id}")
+def delete_device(device_id: int):
+    try:
+        with db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    DELETE FROM network_device
+                    WHERE device_id = %s
+                    """,
+                    (device_id,),
+                )
+
+                if cur.rowcount == 0:
+                    raise HTTPException(
+                        status_code=404,
+                        detail="Device not found"
+                    )
+
+        return {"message": f"Device {device_id} deleted successfully"}
+
+    except psycopg.errors.ForeignKeyViolation:
+        raise HTTPException(
+            status_code=409,
+            detail="Device cannot be deleted because it is referenced by other records"
         )
