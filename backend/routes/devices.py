@@ -19,6 +19,14 @@ class DeviceCreate(BaseModel):
     manufacturer: Optional[str] = None
 
 
+class DeviceUpdate(BaseModel):
+    site_id: int
+    management_ip: Optional[str] = None
+    hostname: str
+    model: Optional[str] = None
+    manufacturer: Optional[str] = None
+
+
 @router.get("")
 def get_devices():
     with db_connection() as conn:
@@ -69,6 +77,43 @@ def create_device(device: DeviceCreate):
             status_code=409,
             detail="Device ID already exists"
         )
+
+    except psycopg.errors.ForeignKeyViolation:
+        raise HTTPException(
+            status_code=400,
+            detail="The selected site does not exist"
+        )
+
+@router.put("/{device_id}")
+def update_device(device_id: int, device: DeviceUpdate):
+    try:
+        with db_connection() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    UPDATE network_device
+                    SET site_id=%s,
+                        hostname=%s,
+                        management_ip=%s,
+                        model=%s,
+                        manufacturer=%s
+                    WHERE device_id=%s""",
+                    (
+                        device.site_id,
+                        device.hostname,
+                        device.management_ip,
+                        device.model,
+                        device.manufacturer,
+                        device_id,
+                    ),
+                )
+
+                if cur.rowcount == 0:
+                    raise HTTPException(
+                        status_code=404,
+                        detail="Device not found"
+                    )
+        return {"message": "Device Updated Successfully"}
 
     except psycopg.errors.ForeignKeyViolation:
         raise HTTPException(
