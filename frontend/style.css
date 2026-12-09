@@ -1,0 +1,151 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f7f8fa;
+    color: #242a33;
+}
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+
+.sidebar {
+    width: 230px;
+    background: #ffffff;
+    border-right: 1px solid #e5e7eb;
+    padding: 28px 18px;
+    flex-shrink: 0;
+}
+
+.sidebar h2 {
+    font-size: 22px;
+    margin: 0 0 30px 10px;
+}
+
+.sidebar-label {
+    font-size: 11px;
+    color: #8a919c;
+    letter-spacing: 1px;
+    margin: 0 0 16px 10px;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.sidebar a {
+    text-decoration: none;
+    color: #596170;
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.sidebar a:hover {
+    background: #f3f4f6;
+}
+
+.sidebar a.active {
+    background: #edf1f5;
+    color: #26384b;
+    font-weight: 600;
+}
+
+/* Main content */
+
+.content {
+    flex: 1;
+    min-width: 0;
+    padding: 40px;
+    max-width: 1500px;
+}
+
+header {
+    margin-bottom: 32px;
+}
+
+header h1 {
+    font-size: 26px;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+header p {
+    color: #808793;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* Dashboard cards */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 24px;
+}
+
+.stat-card span {
+    color: #717986;
+    font-size: 14px;
+}
+
+.stat-card h2 {
+    font-size: 30px;
+    font-weight: 600;
+    margin: 16px 0 0;
+}
+
+.up {
+    color: #39765a;
+}
+
+.down {
+    color: #b85c5c;
+}
+
+.warning {
+    color: #aa8240;
+}
+
+/* Smaller screens */
+
+@media (max-width: 900px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .content {
+        padding: 24px;
+    }
+}
+
+@media (max-width: 600px) {
+    .layout {
+        flex-direction: column;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}

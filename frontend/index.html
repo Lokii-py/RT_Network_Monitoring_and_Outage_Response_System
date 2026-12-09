@@ -1,0 +1,74 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Singularity</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <div class="layout">
+
+        <aside class="sidebar">
+            <h2>Singularity</h2>
+            <p class="sidebar-label">NETWORK MANAGEMENT</p>
+
+            <nav>
+                <a href="/" class="active">Dashboard</a>
+                <a href="#">Devices</a>
+                <a href="#">Services</a>
+                <a href="#">Incidents</a>
+                <a href="#">Work Orders</a>
+                <a href="#">Technicians</a>
+            </nav>
+        </aside>
+
+        <main class="content">
+
+            <header>
+                <h1>Network Dashboard</h1>
+                <p>Overview of network health and operations</p>
+            </header>
+
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <span>Total Devices</span>
+                    <h2 id="total-devices">-</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Devices Up</span>
+                    <h2 id="devices-up" class="up">-</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Devices Down</span>
+                    <h2 id="devices-down" class="down">-</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Devices Degraded</span>
+                    <h2 id="devices-degraded" class="warning">-</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Active Incidents</span>
+                    <h2 id="active-incidents">-</h2>
+                </div>
+
+                <div class="stat-card">
+                    <span>Open Work Orders</span>
+                    <h2 id="open-work-orders">-</h2>
+                </div>
+
+            </section>
+
+        </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
