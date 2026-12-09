@@ -13,10 +13,14 @@ router = APIRouter(prefix="/devices", tags=["Devices"])
 class DeviceCreate(BaseModel):
     device_id: int
     site_id: int
+    device_type: str
     management_ip: Optional[str] = None
     hostname: str
     model: Optional[str] = None
     manufacturer: Optional[str] = None
+    routing_protocol: Optional[str] = None
+    port_count: Optional[int] = None
+    ssid: Optional[str] = None
 
 
 class DeviceUpdate(BaseModel):
@@ -25,6 +29,10 @@ class DeviceUpdate(BaseModel):
     hostname: str
     model: Optional[str] = None
     manufacturer: Optional[str] = None
+
+    routing_protocol: Optional[str] = None
+    port_count: Optional[int] = None
+    ssid: Optional[str] = None
 
 
 @router.get("")
@@ -53,6 +61,16 @@ def get_devices():
 
 @router.post("", status_code=201)
 def create_device(device: DeviceCreate):
+
+    if device.device_type not in ["ROUTER", "SWITCH", "ACCESS_POINT", "OTHER"]:
+        raise HTTPException(400, "Invalid device type")
+
+    if device.device_type == "SWITCH" and device.port_count is None:
+        raise HTTPException(400, "Switch requires port_count")
+
+    if device.device_type == "ACCESS_POINT" and not device.ssid:
+        raise HTTPException(400, "Access point requires ssid")
+
     try:
         with db_connection() as conn:
             with conn.cursor() as cur:
@@ -70,6 +88,34 @@ def create_device(device: DeviceCreate):
                         device.manufacturer,
                     ),
                 )
+
+                if device.device_type == "ROUTER":
+                    cur.execute(
+                        """
+                        INSERT INTO router (device_id, routing_protocol)
+                        VALUES (%s, %s)
+                        """,
+                        (device.device_id, device.routing_protocol)
+                    )
+
+                elif device.device_type == "SWITCH":
+                    cur.execute(
+                        """
+                        INSERT INTO switch (device_id, port_count)
+                        VALUES (%s, %s)
+                        """,
+                        (device.device_id, device.port_count)
+                    )
+
+                elif device.device_type == "ACCESS_POINT":
+                    cur.execute(
+                        """
+                        INSERT INTO access_point (device_id, ssid)
+                        VALUES (%s, %s)
+                        """,
+                        (device.device_id, device.ssid)
+                    )
+
         return {"message": "Device created successfully"}
 
     except psycopg.errors.UniqueViolation:
@@ -85,28 +131,32 @@ def create_device(device: DeviceCreate):
         )
 
 
+
 @router.put("/{device_id}")
 def update_device(device_id: int, device: DeviceUpdate):
     try:
         with db_connection() as conn:
             with conn.cursor() as cur:
+
+                # Update general device information
                 cur.execute(
                     """
                     UPDATE network_device
-                    SET site_id=%s,
-                        hostname=%s,
-                        management_ip=%s,
-                        model=%s,
-                        manufacturer=%s
-                    WHERE device_id=%s""",
+                    SET site_id = %s,
+                        hostname = %s,
+                        management_ip = %s,
+                        model = %s,
+                        manufacturer = %s
+                    WHERE device_id = %s
+                    """,
                     (
                         device.site_id,
                         device.hostname,
                         device.management_ip,
                         device.model,
                         device.manufacturer,
-                        device_id,
-                    ),
+                        device_id
+                    )
                 )
 
                 if cur.rowcount == 0:
@@ -114,13 +164,48 @@ def update_device(device_id: int, device: DeviceUpdate):
                         status_code=404,
                         detail="Device not found"
                     )
-        return {"message": "Device Updated Successfully"}
+
+                # Update router information, if applicable
+                if device.routing_protocol is not None:
+                    cur.execute(
+                        """
+                        UPDATE router
+                        SET routing_protocol = %s
+                        WHERE device_id = %s
+                        """,
+                        (device.routing_protocol, device_id)
+                    )
+
+                # Update switch information, if applicable
+                if device.port_count is not None:
+                    cur.execute(
+                        """
+                        UPDATE switch
+                        SET port_count = %s
+                        WHERE device_id = %s
+                        """,
+                        (device.port_count, device_id)
+                    )
+
+                # Update access point information, if applicable
+                if device.ssid is not None:
+                    cur.execute(
+                        """
+                        UPDATE access_point
+                        SET ssid = %s
+                        WHERE device_id = %s
+                        """,
+                        (device.ssid, device_id)
+                    )
+
+        return {"message": "Device updated successfully"}
 
     except psycopg.errors.ForeignKeyViolation:
         raise HTTPException(
             status_code=400,
             detail="The selected site does not exist"
         )
+
 
 
 @router.delete("/{device_id}")
