@@ -530,6 +530,53 @@
                     </header>
 
                     <div class="panel">
+                        <h3>Register Technician</h3>
+
+                        <button id="add-technician-btn" class="primary-btn">
+                            + Add Technician
+                        </button>
+
+                        <form id="technician-form" hidden>
+                            <div class="form-grid">
+                                <label>
+                                    Technician ID
+                                    <input type="number" name="technician_id" min="1" required>
+                                </label>
+
+                                <label>
+                                    First Name
+                                    <input name="first_name" maxlength="50" required>
+                                </label>
+
+                                <label>
+                                    Middle Name
+                                    <input name="middle_name" maxlength="50">
+                                </label>
+
+                                <label>
+                                    Last Name
+                                    <input name="last_name" maxlength="50" required>
+                                </label>
+
+                                <label>
+                                    Email
+                                    <input type="email" name="email" maxlength="100" required>
+                                </label>
+                            </div>
+
+                            <button type="submit" class="primary-btn">
+                                Save Technician
+                            </button>
+
+                            <button type="button" id="cancel-technician-btn" class="secondary-btn">
+                                Cancel
+                            </button>
+                        </form>
+
+                        <p id="technician-message" class="message" role="status"></p>
+                    </div>
+
+                    <div class="panel">
                         <h3>Assign to Work Order</h3>
 
                         <form id="assignment-form" class="inline-form">
@@ -541,8 +588,11 @@
                                 Technician
                                 <select name="technician_id" required></select>
                             </label>
-                            <button class="primary-btn" type="submit">Assign Technician</button>
+                            <button id="assign-technician-btn" class="primary-btn" type="submit" disabled>
+                                Assign Technician
+                            </button>
                         </form>
+                        <p id="assignment-rule" class="muted"></p>
                         <p id="assignment-message" class="message" role="status"></p>
                     </div>
 
