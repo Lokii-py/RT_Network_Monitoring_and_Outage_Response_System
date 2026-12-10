@@ -149,3 +149,43 @@ header p {
         grid-template-columns: 1fr;
     }
 }
+
+
+[hidden] {
+    display: none !important;
+}
+
+.table-container {
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 24px;
+    overflow-x: auto;
+}
+
+.table-container h3 {
+    font-size: 16px;
+    margin: 0 0 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+th, td {
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+th {
+    background: #f7f8fa;
+    color: #717986;
+    font-weight: 500;
+}
+
+tbody tr:hover {
+    background: #fafbfc;
+}
