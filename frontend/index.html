@@ -1,259 +1,571 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Singularity</title>
-    <link rel="stylesheet" href="/static/style.css">
-</head>
-<body>
-    <div class="layout">
-        <aside class="sidebar">
-            <h2>Singularity</h2>
-            <p class="sidebar-label">NETWORK MANAGEMENT</p>
-            <nav>
-                <a href="#dashboard" data-page="dashboard" class="active">Dashboard</a>
-                <a href="#devices" data-page="devices">Devices</a>
-                <a href="#services" data-page="services">Services</a>
-                <a href="#incidents" data-page="incidents">Incidents</a>
-                <a href="#work-orders" data-page="work-orders">Work Orders</a>
-                <a href="#technicians" data-page="technicians">Technicians</a>
-            </nav>
-        </aside>
-        <main class="content">
-            <p id="page-message" class="message" role="status"></p>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Singularity</title>
+        <link rel="stylesheet" href="/static/style.css">
+    </head>
 
-            <section id="dashboard-page" class="page">
-                <header>
-                    <h1>Network Dashboard</h1>
-                    <p>Overview of network health and operations</p>
-                </header>
-                <div class="stats-grid">
-                    <div class="stat-card"><span>Total Devices</span><h2 id="total-devices">-</h2></div>
-                    <div class="stat-card"><span>Devices Up</span><h2 id="devices-up" class="up">-</h2></div>
-                    <div class="stat-card"><span>Devices Down</span><h2 id="devices-down" class="down">-</h2></div>
-                    <div class="stat-card"><span>Devices Degraded</span><h2 id="devices-degraded" class="warning">-</h2></div>
-                    <div class="stat-card"><span>Active Incidents</span><h2 id="active-incidents">-</h2></div>
-                    <div class="stat-card"><span>Open Work Orders</span><h2 id="open-work-orders">-</h2></div>
-                </div>
-                <p id="dashboard-updated" class="muted"></p>
-                <p class="muted">Simulated monitoring data. Device counts use the latest recorded observation.</p>
-                <div class="panel">
-                    <div class="panel-heading">
-                        <h3>Monitoring Trends</h3>
-                        <div class="controls">
-                            <label>Metric <select id="trend-metric">
-                                <option value="availability_pct">Device Availability</option>
-                                <option value="average_latency_ms">Average Latency</option>
-                                <option value="average_packet_loss_pct">Packet Loss</option>
-                            </select></label>
-                            <label>Time range <select id="trend-hours">
-                                <option value="24">Last 24 hours</option>
-                                <option value="48">Last 48 hours</option>
-                                <option value="168" selected>Last 7 days</option>
-                            </select></label>
+    <body>
+        <div class="layout">
+            <aside class="sidebar">
+                <h2>Singularity</h2>
+                <p class="sidebar-label">NETWORK MANAGEMENT</p>
+
+                <nav>
+                    <a href="#dashboard" data-page="dashboard" class="active">Dashboard</a>
+                    <a href="#devices" data-page="devices">Devices</a>
+                    <a href="#services" data-page="services">Services</a>
+                    <a href="#incidents" data-page="incidents">Incidents</a>
+                    <a href="#work-orders" data-page="work-orders">Work Orders</a>
+                    <a href="#technicians" data-page="technicians">Technicians</a>
+                </nav>
+            </aside>
+
+            <main class="content">
+                <p id="page-message" class="message" role="status"></p>
+
+                <section id="dashboard-page" class="page">
+                    <header>
+                        <h1>Network Dashboard</h1>
+                        <p>Overview of network health and operations</p>
+                    </header>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span>Total Devices</span>
+                            <h2 id="total-devices">-</h2>
+                        </div>
+
+                        <div class="stat-card">
+                            <span>Devices Up</span>
+                            <h2 id="devices-up" class="up">-</h2>
+                        </div>
+
+                        <div class="stat-card">
+                            <span>Devices Down</span>
+                            <h2 id="devices-down" class="down">-</h2>
+                        </div>
+
+                        <div class="stat-card">
+                            <span>Devices Degraded</span>
+                            <h2 id="devices-degraded" class="warning">-</h2>
+                        </div>
+
+                        <div class="stat-card">
+                            <span>Active Incidents</span>
+                            <h2 id="active-incidents">-</h2>
+                        </div>
+
+                        <div class="stat-card">
+                            <span>Open Work Orders</span>
+                            <h2 id="open-work-orders">-</h2>
                         </div>
                     </div>
-                    <svg id="trend-chart" viewBox="0 0 700 260" role="img" aria-label="Hourly monitoring trend"></svg>
-                    <p id="trend-message" class="muted"></p>
-                    <div id="statistics" class="summary-grid"></div>
-                    <p class="muted">Availability is the percentage of observations reporting UP. Missing hours are not interpolated.</p>
-                </div>
-                <div class="panel">
-                    <h3>Recent Incidents</h3>
-                    <div class="table-scroll"><table>
-                        <thead><tr><th>ID</th><th>Description</th><th>Status</th><th>Start Time</th></tr></thead>
-                        <tbody id="recent-incidents"></tbody>
-                    </table></div>
-                </div>
-            </section>
+                    <p id="dashboard-updated" class="muted"></p>
+                    <p class="muted">Simulated monitoring data. Device counts use the latest recorded observation.</p>
 
-            <section id="devices-page" class="page" hidden>
-                <header><h1>Network Devices</h1><p>View and manage registered devices</p></header>
-                <div class="toolbar">
-                    <input id="device-search" placeholder="Search devices or IP" aria-label="Search devices">
-                    <button id="add-device-btn" class="primary-btn">+ Add Device</button>
-                </div>
-                <div id="device-form-container" class="panel" hidden>
-                    <h3 id="device-form-title">Add Network Device</h3>
-                    <form id="device-form">
-                        <div class="form-grid">
-                            <label>Device ID<input type="number" name="device_id" min="1" required></label>
-                            <label>Network Site<select name="site_id" required></select></label>
-                            <label>Device Type<select name="device_type" id="device-type" required>
-                                <option value="ROUTER">Router</option><option value="SWITCH">Switch</option>
-                                <option value="ACCESS_POINT">Access Point</option><option value="OTHER">Other</option>
-                            </select></label>
-                            <label>Hostname<input name="hostname" maxlength="100" required></label>
-                            <label>Management IP<input name="management_ip" maxlength="45"></label>
-                            <label>Model<input name="model" maxlength="100"></label>
-                            <label>Manufacturer<input name="manufacturer" maxlength="100"></label>
-                            <label id="routing-field">Routing Protocol<input name="routing_protocol" maxlength="50"></label>
-                            <label id="port-field" hidden>Port Count<input type="number" name="port_count" min="1"></label>
-                            <label id="ssid-field" hidden>SSID<input name="ssid" maxlength="100"></label>
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <h3>Monitoring Trends</h3>
+                            <div class="controls">
+                                <label>
+                                    Metric
+                                    <select id="trend-metric">
+                                        <option value="availability_pct">Device Availability</option>
+                                        <option value="average_latency_ms">Average Latency</option>
+                                        <option value="average_packet_loss_pct">Packet Loss</option>
+                                    </select>
+                                </label>
+                                <label>
+                                    Time range
+                                    <select id="trend-hours">
+                                        <option value="24">Last 24 hours</option>
+                                        <option value="48">Last 48 hours</option>
+                                        <option value="168" selected>Last 7 days</option>
+                                    </select>
+                                </label>
+                            </div>
                         </div>
-                        <p id="device-message" class="message" role="status"></p>
-                        <button class="primary-btn" type="submit">Save Device</button>
-                        <button class="secondary-btn" type="button" id="cancel-device-btn">Cancel</button>
-                    </form>
-                </div>
-                <div class="panel">
-                    <h3>Registered Devices</h3>
-                    <p id="devices-message" class="message" role="status"></p>
-                    <div class="table-scroll"><table>
-                        <thead><tr><th>ID</th><th>Hostname</th><th>Type</th><th>Site</th><th>Status</th><th>Actions</th></tr></thead>
-                        <tbody id="devices-table"></tbody>
-                    </table></div>
-                </div>
-                <div id="device-monitoring" class="panel" hidden>
-                    <div class="panel-heading"><h3 id="monitoring-title">Device Monitoring</h3><button id="close-monitoring" class="secondary-btn">Close</button></div>
-                    <div id="device-details" class="summary-grid"></div>
-                    <div id="monitoring-details" class="summary-grid"></div>
-                    <p id="monitoring-message" class="message" role="status"></p>
-                </div>
-                <div class="panel">
-                    <h3>Device Dependencies</h3>
-                    <form id="dependency-form" class="inline-form">
-                        <label>Dependent Device<select name="dependent_device_id" required></select></label>
-                        <label>Upstream Device<select name="upstream_device_id" required></select></label>
-                        <button class="primary-btn" type="submit">Add Dependency</button>
-                    </form>
-                    <p id="dependency-message" class="message" role="status"></p>
-                    <div class="table-scroll"><table>
-                        <thead><tr><th>Dependent Device</th><th>Upstream Device</th></tr></thead>
-                        <tbody id="dependency-table"></tbody>
-                    </table></div>
-                </div>
-                <div class="panel">
-                    <div class="panel-heading"><h3>Network Sites</h3><button class="secondary-btn" id="add-site-btn">+ Add Site</button></div>
-                    <form id="site-form" hidden>
-                        <div class="form-grid">
-                            <label>Site ID<input name="site_id" type="number" min="1" required></label>
-                            <label>Building<input name="building_name" maxlength="100" required></label>
-                            <label>Floor<input name="floor" maxlength="20"></label>
-                            <label>Room<input name="room" maxlength="20"></label>
-                        </div>
-                        <button class="primary-btn" type="submit">Save Site</button>
-                        <button class="secondary-btn" type="button" id="cancel-site-btn">Cancel</button>
-                    </form>
-                    <p id="site-message" class="message" role="status"></p>
-                    <div class="table-scroll"><table><thead><tr><th>ID</th><th>Building</th><th>Floor</th><th>Room</th><th>Actions</th></tr></thead><tbody id="sites-table"></tbody></table></div>
-                </div>
-            </section>
+                        <svg id="trend-chart" viewBox="0 0 700 260" role="img" aria-label="Hourly monitoring trend"></svg>
+                        <p id="trend-message" class="muted"></p>
+                        <div id="statistics" class="summary-grid"></div>
+                        <p class="muted">Availability is the percentage of observations reporting UP. Missing hours are not interpolated.</p>
+                    </div>
 
-            <section id="services-page" class="page" hidden>
-                <header><h1>Network Services</h1><p>Manage services and the devices that support them</p></header>
-                <button class="primary-btn" id="add-service-btn">+ Add Service</button>
-                <div class="panel" id="service-form-container" hidden>
-                    <h3 id="service-form-title">Add Service</h3>
-                    <form id="service-form">
-                        <div class="form-grid">
-                            <label>Service ID<input type="number" name="service_id" min="1" required></label>
-                            <label>Service Name<input name="service_name" maxlength="100" required></label>
-                            <label>Criticality Level (1–5)<input type="number" name="criticality_level" min="1" max="5" required></label>
+                    <div class="panel">
+                        <h3>Recent Incidents</h3>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Description</th>
+                                        <th>Status</th>
+                                        <th>Start Time</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-incidents"></tbody>
+                            </table>
                         </div>
-                        <p id="service-form-message" class="message" role="status"></p>
-                        <button class="primary-btn" type="submit">Save Service</button>
-                        <button class="secondary-btn" type="button" id="cancel-service-btn">Cancel</button>
-                    </form>
-                </div>
-                <div class="panel">
-                    <h3>Registered Services</h3><p id="services-message" class="message" role="status"></p>
-                    <div class="table-scroll"><table><thead><tr><th>ID</th><th>Service</th><th>Criticality</th><th>Supporting Devices</th><th>Actions</th></tr></thead><tbody id="services-table"></tbody></table></div>
-                </div>
-                <div class="panel">
-                    <h3>Assign Device to Service</h3>
-                    <form id="service-device-form" class="inline-form">
-                        <label>Service<select name="service_id" required></select></label>
-                        <label>Device<select name="device_id" required></select></label>
-                        <button class="primary-btn" type="submit">Assign Device</button>
-                    </form>
-                    <p id="service-device-message" class="message" role="status"></p>
-                </div>
-            </section>
+                    </div>
+                </section>
 
-            <section id="incidents-page" class="page" hidden>
-                <header><h1>Incident Management</h1><p>Record network problems and analyze outage impact</p></header>
-                <button class="primary-btn" id="add-incident-btn">+ Create Incident</button>
-                <div class="panel" id="incident-form-container" hidden>
-                    <h3 id="incident-form-title">Create Incident</h3>
-                    <form id="incident-form">
-                        <div class="form-grid">
-                            <label>Incident ID<input name="incident_id" type="number" min="1" required></label>
-                            <label>Start Time (UTC)<input name="start_time" type="datetime-local" step="1" required></label>
-                            <label>Severity (1–5)<input name="severity" type="number" min="1" max="5" required></label>
-                            <label>Status<select name="status"><option>OPEN</option><option>INVESTIGATING</option><option>RESOLVED</option></select></label>
-                            <label id="incident-end-field" hidden>End Time (UTC)<input name="end_time" type="datetime-local" step="1"></label>
-                            <label class="full-width">Description<textarea name="description" maxlength="255" required></textarea></label>
-                            <label class="full-width" id="affected-device-field">Affected Devices (select one or more)<select name="device_ids" multiple size="4" required></select></label>
+                <section id="devices-page" class="page" hidden>
+                    <header>
+                        <h1>Network Devices</h1>
+                        <p>View and manage registered devices</p>
+                    </header>
+                    <div class="toolbar">
+                        <input id="device-search" placeholder="Search devices or IP" aria-label="Search devices">
+                        <button id="add-device-btn" class="primary-btn">+ Add Device</button>
+                    </div>
+
+                    <div id="device-form-container" class="panel" hidden>
+                        <h3 id="device-form-title">Add Network Device</h3>
+
+                        <form id="device-form">
+                            <div class="form-grid">
+                                <label>
+                                    Device ID
+                                    <input type="number" name="device_id" min="1" required>
+                                </label>
+                                <label>
+                                    Network Site
+                                    <select name="site_id" required></select>
+                                </label>
+                                <label>
+                                    Device Type
+                                    <select name="device_type" id="device-type" required>
+                                        <option value="ROUTER">Router</option>
+                                        <option value="SWITCH">Switch</option>
+                                        <option value="ACCESS_POINT">Access Point</option>
+                                        <option value="OTHER">Other</option>
+                                    </select>
+                                </label>
+                                <label>
+                                    Hostname
+                                    <input name="hostname" maxlength="100" required>
+                                </label>
+                                <label>
+                                    Management IP
+                                    <input name="management_ip" maxlength="45">
+                                </label>
+                                <label>
+                                    Model
+                                    <input name="model" maxlength="100">
+                                </label>
+                                <label>
+                                    Manufacturer
+                                    <input name="manufacturer" maxlength="100">
+                                </label>
+                                <label id="routing-field">
+                                    Routing Protocol
+                                    <input name="routing_protocol" maxlength="50">
+                                </label>
+                                <label id="port-field" hidden>
+                                    Port Count
+                                    <input type="number" name="port_count" min="1">
+                                </label>
+                                <label id="ssid-field" hidden>
+                                    SSID
+                                    <input name="ssid" maxlength="100">
+                                </label>
+                            </div>
+                            <p id="device-message" class="message" role="status"></p>
+                            <button class="primary-btn" type="submit">Save Device</button>
+                            <button class="secondary-btn" type="button" id="cancel-device-btn">Cancel</button>
+                        </form>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Registered Devices</h3>
+                        <p id="devices-message" class="message" role="status"></p>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Hostname</th>
+                                        <th>Type</th>
+                                        <th>Site</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="devices-table"></tbody>
+                            </table>
                         </div>
-                        <p id="incident-form-message" class="message" role="status"></p>
-                        <button class="primary-btn" type="submit">Save Incident</button>
-                        <button class="secondary-btn" type="button" id="cancel-incident-btn">Cancel</button>
-                    </form>
-                </div>
-                <div class="panel">
-                    <h3>Incident Registry</h3><p id="incidents-message" class="message" role="status"></p>
-                    <div class="table-scroll"><table><thead><tr><th>ID</th><th>Description</th><th>Severity</th><th>Status</th><th>Start / End (UTC)</th><th>Devices</th><th>Actions</th></tr></thead><tbody id="incidents-table"></tbody></table></div>
-                </div>
-                <div class="panel" id="impact-panel">
-                    <h3>Outage Impact Analysis</h3>
-                    <p class="muted">Identify potential downstream effects, not confirmed service outages.</p>
-                    <form id="impact-form" class="inline-form">
-                        <label>Analyze by<select id="impact-mode"><option value="device">Device</option><option value="incident">Incident</option></select></label>
-                        <label id="impact-device-field">Failed Device<select id="impact-device" required></select></label>
-                        <label id="impact-incident-field" hidden>Incident<select id="impact-incident" disabled></select></label>
-                        <button class="primary-btn" type="submit">Analyze Impact</button>
-                    </form>
-                    <p id="impact-message" class="message" role="status"></p>
-                    <div id="impact-result" class="summary-grid"></div>
-                </div>
-            </section>
+                    </div>
 
-            <section id="work-orders-page" class="page" hidden>
-                <header><h1>Work Order Management</h1><p>Create and track repair tasks for incidents</p></header>
-                <button class="primary-btn" id="add-order-btn">+ Create Work Order</button>
-                <div class="panel" id="order-form-container" hidden>
-                    <h3 id="order-form-title">Create Work Order</h3>
-                    <form id="order-form">
-                        <div class="form-grid">
-                            <label>Work Order ID<input name="work_order_id" type="number" min="1" required></label>
-                            <label>Incident<select name="incident_id" required></select></label>
-                            <label>Created Time (UTC)<input name="created_at" type="datetime-local" step="1" required></label>
-                            <label>Priority (1–5)<input name="priority" type="number" min="1" max="5" required></label>
-                            <label>Status<select name="status"><option>OPEN</option><option>IN PROGRESS</option><option>COMPLETED</option></select></label>
-                            <label id="order-end-field" hidden>Completed Time (UTC)<input name="completed_at" type="datetime-local" step="1"></label>
-                            <label class="full-width">Description<textarea name="description" maxlength="255" required></textarea></label>
+                    <div id="device-monitoring" class="panel" hidden>
+                        <div class="panel-heading">
+                            <h3 id="monitoring-title">Device Monitoring</h3>
+                            <button id="close-monitoring" class="secondary-btn">Close</button>
                         </div>
-                        <p id="order-form-message" class="message" role="status"></p>
-                        <button class="primary-btn" type="submit">Save Work Order</button>
-                        <button class="secondary-btn" type="button" id="cancel-order-btn">Cancel</button>
-                    </form>
-                </div>
-                <div class="panel"><h3>Work Orders</h3><p id="orders-message" class="message" role="status"></p>
-                    <div class="table-scroll"><table><thead><tr><th>ID</th><th>Incident</th><th>Description</th><th>Priority</th><th>Status</th><th>Completed (UTC)</th><th>Assigned Staff</th><th>Actions</th></tr></thead><tbody id="orders-table"></tbody></table></div>
-                </div>
-            </section>
+                        <div id="device-details" class="summary-grid"></div>
+                        <div id="monitoring-details" class="summary-grid"></div>
+                        <p id="monitoring-message" class="message" role="status"></p>
+                    </div>
 
-            <section id="technicians-page" class="page" hidden>
-                <header><h1>Technician Assignment</h1><p>Assign technicians to work orders and monitor their progress</p></header>
-                <div class="panel">
-                    <h3>Assign to Work Order</h3>
-                    <form id="assignment-form" class="inline-form">
-                        <label>Work Order<select name="work_order_id" required></select></label>
-                        <label>Technician<select name="technician_id" required></select></label>
-                        <button class="primary-btn" type="submit">Assign Technician</button>
-                    </form>
-                    <p id="assignment-message" class="message" role="status"></p>
-                </div>
-                <div class="panel">
-                    <h3>Current Assignments</h3>
-                    <div id="assignment-summary" class="summary-grid"></div>
-                    <div class="table-scroll"><table><thead><tr><th>ID</th><th>Name</th><th>Email</th></tr></thead><tbody id="assignments-table"></tbody></table></div>
-                </div>
-            </section>
-        </main>
-    </div>
-    <script type="module" src="/static/app.js"></script>
-</body>
+                    <div class="panel">
+                        <h3>Device Dependencies</h3>
+
+                        <form id="dependency-form" class="inline-form">
+                            <label>
+                                Dependent Device
+                                <select name="dependent_device_id" required></select>
+                            </label>
+                            <label>
+                                Upstream Device
+                                <select name="upstream_device_id" required></select>
+                            </label>
+                            <button class="primary-btn" type="submit">Add Dependency</button>
+                        </form>
+                        <p id="dependency-message" class="message" role="status"></p>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Dependent Device</th>
+                                        <th>Upstream Device</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dependency-table"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <h3>Network Sites</h3>
+                            <button class="secondary-btn" id="add-site-btn">+ Add Site</button>
+                        </div>
+
+                        <form id="site-form" hidden>
+                            <div class="form-grid">
+                                <label>
+                                    Site ID
+                                    <input name="site_id" type="number" min="1" required>
+                                </label>
+                                <label>
+                                    Building
+                                    <input name="building_name" maxlength="100" required>
+                                </label>
+                                <label>
+                                    Floor
+                                    <input name="floor" maxlength="20">
+                                </label>
+                                <label>
+                                    Room
+                                    <input name="room" maxlength="20">
+                                </label>
+                            </div>
+                            <button class="primary-btn" type="submit">Save Site</button>
+                            <button class="secondary-btn" type="button" id="cancel-site-btn">Cancel</button>
+                        </form>
+                        <p id="site-message" class="message" role="status"></p>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Building</th>
+                                        <th>Floor</th>
+                                        <th>Room</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sites-table"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="services-page" class="page" hidden>
+                    <header>
+                        <h1>Network Services</h1>
+                        <p>Manage services and the devices that support them</p>
+                    </header>
+                    <button class="primary-btn" id="add-service-btn">+ Add Service</button>
+
+                    <div class="panel" id="service-form-container" hidden>
+                        <h3 id="service-form-title">Add Service</h3>
+
+                        <form id="service-form">
+                            <div class="form-grid">
+                                <label>
+                                    Service ID
+                                    <input type="number" name="service_id" min="1" required>
+                                </label>
+                                <label>
+                                    Service Name
+                                    <input name="service_name" maxlength="100" required>
+                                </label>
+                                <label>
+                                    Criticality Level (1–5)
+                                    <input type="number" name="criticality_level" min="1" max="5" required>
+                                </label>
+                            </div>
+                            <p id="service-form-message" class="message" role="status"></p>
+                            <button class="primary-btn" type="submit">Save Service</button>
+                            <button class="secondary-btn" type="button" id="cancel-service-btn">Cancel</button>
+                        </form>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Registered Services</h3>
+                        <p id="services-message" class="message" role="status"></p>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Service</th>
+                                        <th>Criticality</th>
+                                        <th>Supporting Devices</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="services-table"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Assign Device to Service</h3>
+
+                        <form id="service-device-form" class="inline-form">
+                            <label>
+                                Service
+                                <select name="service_id" required></select>
+                            </label>
+                            <label>
+                                Device
+                                <select name="device_id" required></select>
+                            </label>
+                            <button class="primary-btn" type="submit">Assign Device</button>
+                        </form>
+                        <p id="service-device-message" class="message" role="status"></p>
+                    </div>
+                </section>
+
+                <section id="incidents-page" class="page" hidden>
+                    <header>
+                        <h1>Incident Management</h1>
+                        <p>Record network problems and analyze outage impact</p>
+                    </header>
+                    <button class="primary-btn" id="add-incident-btn">+ Create Incident</button>
+
+                    <div class="panel" id="incident-form-container" hidden>
+                        <h3 id="incident-form-title">Create Incident</h3>
+
+                        <form id="incident-form">
+                            <div class="form-grid">
+                                <label>
+                                    Incident ID
+                                    <input name="incident_id" type="number" min="1" required>
+                                </label>
+                                <label>
+                                    Start Time (UTC)
+                                    <input name="start_time" type="datetime-local" step="1" required>
+                                </label>
+                                <label>
+                                    Severity (1–5)
+                                    <input name="severity" type="number" min="1" max="5" required>
+                                </label>
+                                <label>
+                                    Status
+                                    <select name="status">
+                                        <option>OPEN</option>
+                                        <option>INVESTIGATING</option>
+                                        <option>RESOLVED</option>
+                                    </select>
+                                </label>
+                                <label id="incident-end-field" hidden>
+                                    End Time (UTC)
+                                    <input name="end_time" type="datetime-local" step="1">
+                                </label>
+                                <label class="full-width">
+                                    Description
+                                    <textarea name="description" maxlength="255" required></textarea>
+                                </label>
+                                <label class="full-width" id="affected-device-field">
+                                    Affected Devices (select one or more)
+                                    <select name="device_ids" multiple size="4" required></select>
+                                </label>
+                            </div>
+                            <p id="incident-form-message" class="message" role="status"></p>
+                            <button class="primary-btn" type="submit">Save Incident</button>
+                            <button class="secondary-btn" type="button" id="cancel-incident-btn">Cancel</button>
+                        </form>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Incident Registry</h3>
+                        <p id="incidents-message" class="message" role="status"></p>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Description</th>
+                                        <th>Severity</th>
+                                        <th>Status</th>
+                                        <th>Start / End (UTC)</th>
+                                        <th>Devices</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="incidents-table"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="panel" id="impact-panel">
+                        <h3>Outage Impact Analysis</h3>
+                        <p class="muted">Identify potential downstream effects, not confirmed service outages.</p>
+
+                        <form id="impact-form" class="inline-form">
+                            <label>
+                                Analyze by
+                                <select id="impact-mode">
+                                    <option value="device">Device</option>
+                                    <option value="incident">Incident</option>
+                                </select>
+                            </label>
+                            <label id="impact-device-field">
+                                Failed Device
+                                <select id="impact-device" required></select>
+                            </label>
+                            <label id="impact-incident-field" hidden>
+                                Incident
+                                <select id="impact-incident" disabled></select>
+                            </label>
+                            <button class="primary-btn" type="submit">Analyze Impact</button>
+                        </form>
+                        <p id="impact-message" class="message" role="status"></p>
+                        <div id="impact-result" class="summary-grid"></div>
+                    </div>
+                </section>
+
+                <section id="work-orders-page" class="page" hidden>
+                    <header>
+                        <h1>Work Order Management</h1>
+                        <p>Create and track repair tasks for incidents</p>
+                    </header>
+                    <button class="primary-btn" id="add-order-btn">+ Create Work Order</button>
+
+                    <div class="panel" id="order-form-container" hidden>
+                        <h3 id="order-form-title">Create Work Order</h3>
+
+                        <form id="order-form">
+                            <div class="form-grid">
+                                <label>
+                                    Work Order ID
+                                    <input name="work_order_id" type="number" min="1" required>
+                                </label>
+                                <label>
+                                    Incident
+                                    <select name="incident_id" required></select>
+                                </label>
+                                <label>
+                                    Created Time (UTC)
+                                    <input name="created_at" type="datetime-local" step="1" required>
+                                </label>
+                                <label>
+                                    Priority (1–5)
+                                    <input name="priority" type="number" min="1" max="5" required>
+                                </label>
+                                <label>
+                                    Status
+                                    <select name="status">
+                                        <option>OPEN</option>
+                                        <option>IN PROGRESS</option>
+                                        <option>COMPLETED</option>
+                                    </select>
+                                </label>
+                                <label id="order-end-field" hidden>
+                                    Completed Time (UTC)
+                                    <input name="completed_at" type="datetime-local" step="1">
+                                </label>
+                                <label class="full-width">
+                                    Description
+                                    <textarea name="description" maxlength="255" required></textarea>
+                                </label>
+                            </div>
+                            <p id="order-form-message" class="message" role="status"></p>
+                            <button class="primary-btn" type="submit">Save Work Order</button>
+                            <button class="secondary-btn" type="button" id="cancel-order-btn">Cancel</button>
+                        </form>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Work Orders</h3>
+                        <p id="orders-message" class="message" role="status"></p>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Incident</th>
+                                        <th>Description</th>
+                                        <th>Priority</th>
+                                        <th>Status</th>
+                                        <th>Completed (UTC)</th>
+                                        <th>Assigned Staff</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-table"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="technicians-page" class="page" hidden>
+                    <header>
+                        <h1>Technician Assignment</h1>
+                        <p>Assign technicians to work orders and monitor their progress</p>
+                    </header>
+
+                    <div class="panel">
+                        <h3>Assign to Work Order</h3>
+
+                        <form id="assignment-form" class="inline-form">
+                            <label>
+                                Work Order
+                                <select name="work_order_id" required></select>
+                            </label>
+                            <label>
+                                Technician
+                                <select name="technician_id" required></select>
+                            </label>
+                            <button class="primary-btn" type="submit">Assign Technician</button>
+                        </form>
+                        <p id="assignment-message" class="message" role="status"></p>
+                    </div>
+
+                    <div class="panel">
+                        <h3>Current Assignments</h3>
+                        <div id="assignment-summary" class="summary-grid"></div>
+                        <div class="table-scroll">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Email</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="assignments-table"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <script type="module" src="/static/app.js"></script>
+    </body>
 </html>
