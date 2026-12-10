@@ -58,7 +58,7 @@ function renderDevices() {
             continue;
         }
 
-        const location = device.building_name + " / " + (device.room ?? "—");
+        const location = device.building_name + " / " + (device.room ?? "-");
 
         const row = addRow(table, [
             device.device_id,
@@ -101,7 +101,7 @@ async function openDeviceForm(device = null) {
             sites,
             "site_id",
             site => site.building_name + " / Room " +
-                (site.room ?? "—") + " (" + site.site_id + ")"
+                (site.room ?? "-") + " (" + site.site_id + ")"
         );
 
         editingDevice = device;

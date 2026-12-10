@@ -30,7 +30,7 @@ export function addRow(table, values) {
     const row = document.createElement("tr");
     for (const value of values) {
         const cell = document.createElement("td");
-        cell.textContent = value ?? "—";
+        cell.textContent = value ?? "-";
         row.appendChild(cell);
     }
     table.appendChild(row);
@@ -64,11 +64,11 @@ export function fillSelect(select, items, valueKey, label) {
 }
 
 export function deviceLabel(device) {
-    return device.device_id + " — " + (device.hostname || "Unnamed device");
+    return device.device_id + " - " + (device.hostname || "Unnamed device");
 }
 
 export function dateText(value) {
-    return value ? value.replace("T", " ").slice(0, 16) : "—";
+    return value ? value.replace("T", " ").slice(0, 16) : "-";
 }
 
 export function nowUTC() {
@@ -80,7 +80,7 @@ export function optionalText(value) {
 }
 
 export function rounded(value, suffix = "") {
-    return value == null ? "—" : Number(value).toFixed(2) + suffix;
+    return value == null ? "-" : Number(value).toFixed(2) + suffix;
 }
 
 export function showSummary(id, entries) {
@@ -92,7 +92,7 @@ export function showSummary(id, entries) {
         const title = document.createElement("span");
         title.textContent = label;
         const text = document.createElement("strong");
-        text.textContent = value ?? "—";
+        text.textContent = value ?? "-";
         item.append(title, text);
         container.appendChild(item);
     }

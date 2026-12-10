@@ -70,7 +70,7 @@ async function loadTrends() {
 
         drawTrend(trends, metric, Number(hours));
 
-        let maximumLatency = "—";
+        let maximumLatency = "-";
 
         if (stats.maximum_latency_ms != null) {
             maximumLatency = stats.maximum_latency_ms + " ms";
